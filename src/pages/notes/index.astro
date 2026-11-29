@@ -1,0 +1,20 @@
+---
+import { getCollection } from 'astro:content';
+import Notes from '../../layouts/Notes.astro';
+import { publishedNotes } from '../../lib/content';
+const notes = publishedNotes(await getCollection('notes'));
+---
+<Notes title="成人 · 笔记" description="关于 AI、学习与创造的知识体系与想法。">
+  <section class="n-hero"><h1>笔记 · Notes</h1><p>关于 AI、学习与创造的知识体系与想法，持续更新。</p></section>
+  {notes.length ? (
+    <ul class="n-list">
+      {notes.map((e) => (
+        <li><a href={`/notes/${e.id}/`}>
+          <h2>{e.data.title}</h2>
+          <div class="meta">{e.data.date.toISOString().slice(0, 10)}{e.data.tags.length > 0 && ` · ${e.data.tags.join(' / ')}`}</div>
+          {e.data.summary && <p>{e.data.summary}</p>}
+        </a></li>
+      ))}
+    </ul>
+  ) : <p style="margin-top:24px;color:var(--muted)">第一篇笔记即将上线。</p>}
+</Notes>

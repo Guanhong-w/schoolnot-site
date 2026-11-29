@@ -1,0 +1,38 @@
+---
+import '../styles/base.css';
+import Bitsy from '../components/Bitsy.astro';
+import { site } from '../site.config';
+interface Props { title?: string; description?: string; area?: 'home' | 'kids' | 'notes'; image?: string }
+const { title, description = site.tagline, area = 'home', image } = Astro.props;
+const full = title ? `${title} · ${site.name}` : site.name;
+const path = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{full}</title>
+  <meta name="description" content={description} />
+  <meta property="og:title" content={full} />
+  <meta property="og:description" content={description} />
+  {image && <meta property="og:image" content={new URL(image, site.url).href} />}
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <slot name="head" />
+</head>
+<body class={area}>
+  <header class="site-head"><div class="wrap">
+    <a class="brand" href="/"><Bitsy /><span>{site.name}</span></a>
+    <nav class="site-nav">
+      {site.nav.filter((i) => i.visible).map((i) => (
+        <a href={i.href} aria-current={path.startsWith(i.href) ? 'page' : undefined}>{i.label}</a>
+      ))}
+    </nav>
+  </div></header>
+  <main class="wrap"><slot /></main>
+  <footer class="site-foot"><div class="wrap">
+    <span>© {new Date().getFullYear()} {site.name}</span>
+    <span>One AI project a day ✨ 每天一个 AI 小项目</span>
+  </div></footer>
+</body>
+</html>

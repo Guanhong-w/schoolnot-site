@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content';
+import Kids from '../../layouts/Kids.astro';
+import { sortKids, pad2 } from '../../lib/content';
+export async function getStaticPaths() {
+  const all = sortKids(await getCollection('kids'));
+  return all.map((entry, i) => ({ params: { slug: entry.id }, props: { entry, newer: all[i - 1], older: all[i + 1] } }));
+}
+const { entry, newer, older } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+---
+<Kids title={`Day ${pad2(d.day)} · ${d.titleEn} ${d.titleZh}`} description={`${d.titleEn} ${d.titleZh} — AI for Everything School Kids Day ${d.day}`} image={d.cards[0]}>
+  <section class="k-hero">
+    <span class={`k-tag c${d.day % 5}`}>Kids Day {pad2(d.day)} · {d.domain}</span>
+    <h1 class="k-title">{d.titleEn}</h1>
+    <p class="k-sub">{d.titleZh}</p>
+    <div class="k-chips"><span>Ages {d.ages}</span><span>{d.date.toISOString().slice(0, 10)}</span></div>
+  </section>
+  <article class="k-body"><Content /></article>
+  {d.cards.length > 0 && (
+    <section>
+      <h2 class="k-title" style="font-size:clamp(24px,4vw,34px);margin-top:48px">Project Cards 图卡</h2>
+      <div class="k-cards">{d.cards.map((src, i) => <img src={src} alt={`Kids Day ${d.day} card ${i + 1}`} loading="lazy" width="1080" height="1440" />)}</div>
+    </section>
+  )}
+  <nav class="k-pager">
+    {older ? <a class="k-btn" href={`/kids/${older.id}/`}>← Day {pad2(older.data.day)}</a> : <span />}
+    {newer ? <a class="k-btn" href={`/kids/${newer.id}/`}>Day {pad2(newer.data.day)} →</a> : <span />}
+  </nav>
+</Kids>

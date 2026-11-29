@@ -1,3 +1,55 @@
 ---
+import { getCollection } from 'astro:content';
+import Kids from '../layouts/Kids.astro';
+import '../styles/notes.css';
+import KidsCard from '../components/KidsCard.astro';
+import { sortKids, publishedNotes } from '../lib/content';
+import { site } from '../site.config';
+const kids = sortKids(await getCollection('kids')).slice(0, 3);
+const notes = publishedNotes(await getCollection('notes')).slice(0, 3);
 ---
-<h1>schoolnot</h1>
+<Kids>
+  <section class="k-hero">
+    <span class="k-tag">Ages 4–18 · Bilingual · Grown-ups too</span>
+    <h1 class="k-title">AI for <span class="hl">Everything</span> School</h1>
+    <p class="k-sub">{site.tagline}</p>
+  </section>
+
+  <section class="home-doors">
+    <a class="door door-kids" href="/kids/">
+      <span class="k-tag" style="background:var(--red)">For Kids & Parents</span>
+      <h2>Kids 每日双语项目</h2>
+      <p>每天一个孩子能用 AI 完成的小项目，三个年龄档，45–90 分钟出成果。</p>
+      <span class="k-btn">Start a project →</span>
+    </a>
+    <a class="door door-notes" href="/notes/">
+      <span class="k-tag" style="background:var(--rust)">For Grown-ups</span>
+      <h2>成人 · 知识体系与想法</h2>
+      <p>关于 AI、学习与创造的笔记和方法论，持续更新。</p>
+      <span class="k-btn" style="background:var(--rust)">阅读笔记 →</span>
+    </a>
+  </section>
+
+  <h2 class="home-h">Latest Kids Projects 最新 Kids 项目</h2>
+  {kids.length ? <div class="k-grid">{kids.map((e) => <KidsCard entry={e} />)}</div> : <p class="k-empty">第一期即将上线。</p>}
+
+  <h2 class="home-h">Latest Notes 最新笔记</h2>
+  {notes.length ? (
+    <ul class="n-list home-notes">
+      {notes.map((e) => (
+        <li><a href={`/notes/${e.id}/`}><h2>{e.data.title}</h2><div class="meta">{e.data.date.toISOString().slice(0, 10)}</div>{e.data.summary && <p>{e.data.summary}</p>}</a></li>
+      ))}
+    </ul>
+  ) : <p class="k-empty">笔记即将上线。</p>}
+</Kids>
+<style>
+  .home-doors{display:grid;grid-template-columns:1fr;gap:22px;margin-top:12px}
+  @media(min-width:760px){.home-doors{grid-template-columns:1fr 1fr}}
+  .door{display:block;text-decoration:none;border:4px solid var(--ink);border-radius:28px;padding:28px;box-shadow:0 8px 0 var(--ink);background:#fff}
+  .door-notes{background:var(--paper)}
+  .door h2{font-family:var(--zh);font-weight:900;font-size:26px;margin:4px 0 8px}
+  .door p{font-family:var(--zh);color:var(--muted);margin-bottom:18px}
+  .home-h{font-family:var(--display);font-weight:900;font-size:clamp(22px,4vw,30px);margin:56px 0 0}
+  .home-notes{background:#fff;border:4px solid var(--ink);border-radius:24px;padding:4px 22px;box-shadow:0 7px 0 var(--ink);font-family:var(--zh)}
+  .home-notes li:last-child{border-bottom:0}
+</style>

@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content';
+import Kids from '../../layouts/Kids.astro';
+import KidsCard from '../../components/KidsCard.astro';
+import { sortKids } from '../../lib/content';
+const kids = sortKids(await getCollection('kids'));
+---
+<Kids title="Kids 每日双语项目" description="AI for Everything School 每天一个孩子能用 AI 完成的双语小项目，适合 4–18 岁。">
+  <section class="k-hero">
+    <span class="k-tag">One AI project a day</span>
+    <h1 class="k-title">Kids <span class="hl">Daily</span> Projects</h1>
+    <p class="k-sub">每天一个孩子能用 AI 完成的双语小项目 · 孩子是创作者，AI 是助手</p>
+    <div class="k-chips"><span>🧒 Little Creators 4–8</span><span>✍️ Junior Authors 9–12</span><span>🎨 Teen Designers 13–18</span></div>
+  </section>
+  {kids.length ? <div class="k-grid">{kids.map((e) => <KidsCard entry={e} />)}</div> : <p class="k-empty">第一期即将上线。</p>}
+</Kids>

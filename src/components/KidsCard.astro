@@ -1,0 +1,11 @@
+---
+import { pad2 } from '../lib/content';
+const { entry } = Astro.props;
+const d = entry.data;
+---
+<a class="k-card" href={`/kids/${entry.id}/`}>
+  <span class={`num c${d.day % 5}`}>Day {pad2(d.day)} · {d.domain}</span>
+  <h3>{d.titleEn}</h3>
+  <p>{d.titleZh}</p>
+  <div class="meta">Ages {d.ages} · {d.date.toISOString().slice(0, 10)}</div>
+</a>
