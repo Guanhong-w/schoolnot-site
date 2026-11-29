@@ -12,13 +12,14 @@ MAX_W = 1080
 
 # Labeled personal-info fields only; safety rules that merely mention
 # "学校、住址" as words to avoid must not trip this.
+V = r"[A-Za-z0-9一-鿿]"  # a real value starts here; blanks like ____ or \_\_ don't
 PRIVACY = [
-    re.compile(r"学校\s*[:：]\s*\S"),
-    re.compile(r"(?<!Everything )\bSchool\s*[:：]\s*\S"),
-    re.compile(r"(家庭)?住址\s*[:：]\s*\S"),
-    re.compile(r"\b(Home )?Address\s*[:：]\s*\S", re.I),
-    re.compile(r"(手机|电话)\s*[:：]\s*1\d{10}"),
-    re.compile(r"身份证"),
+    re.compile(r"学校\s*[:：]\s*" + V),
+    re.compile(r"(?<!Everything )School\s*[:：]\s*" + V, re.I),
+    re.compile(r"住址\s*[:：]\s*" + V),
+    re.compile(r"Home address\s*[:：]\s*" + V, re.I),
+    re.compile(r"(手机|电话|Phone)[^\d\n]{0,6}1\d{2}[-\s]?\d{4}[-\s]?\d{4}", re.I),
+    re.compile(r"身份证(号码?)?[^\d\n]{0,4}\d{15,17}[\dXx]"),
 ]
 
 
@@ -59,17 +60,26 @@ def main(argv=None) -> int:
 
     nn = f"{a.day:02d}"
     img_dir = a.repo / "public" / "kids" / f"day-{nn}"
-    if img_dir.exists():
-        shutil.rmtree(img_dir)
+    tmp_dir = img_dir.with_name(f".day-{nn}.tmp")
+    shutil.rmtree(tmp_dir, ignore_errors=True)
     srcs = []
     if a.cards and a.cards.is_dir():
         srcs = sorted(p for p in a.cards.iterdir() if p.suffix.lower() in {".png", ".jpg", ".jpeg", ".webp"})
     urls = []
-    if srcs:
-        img_dir.mkdir(parents=True)
+    tmp_dir.mkdir(parents=True)
+    try:
         for i, src in enumerate(srcs, 1):
-            to_webp(src, img_dir / f"P{i:02d}.webp")
+            to_webp(src, tmp_dir / f"P{i:02d}.webp")
             urls.append(f"/kids/day-{nn}/P{i:02d}.webp")
+    except Exception as e:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        print(f"IMAGE CONVERT FAILED: {e}", file=sys.stderr)
+        return 1
+    shutil.rmtree(img_dir, ignore_errors=True)
+    if srcs:
+        tmp_dir.rename(img_dir)
+    else:
+        tmp_dir.rmdir()
 
     q = lambda s: json.dumps(s, ensure_ascii=False)
     fm = "\n".join([

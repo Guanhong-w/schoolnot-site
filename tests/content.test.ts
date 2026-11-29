@@ -21,3 +21,14 @@ describe('content helpers', () => {
     }
   });
 });
+
+import { readFileSync } from 'node:fs';
+describe('cms config', () => {
+  const yml = readFileSync('.pages.yml', 'utf8');
+  it('note filenames do not depend on (CJK-stripped) title slug', () => {
+    expect(yml).not.toMatch(/filename:.*\{primary\}/);
+  });
+  it('kids fields required by the schema are required in the CMS', () => {
+    for (const f of ['domain', 'date']) expect(yml).toMatch(new RegExp(`name: ${f},[^}]*required: true`));
+  });
+});

@@ -16,3 +16,4 @@ a{color:inherit}
 .site-nav a[aria-current="page"]{background:var(--ink);color:#fff}
 .site-foot{margin-top:72px;padding:36px 0 48px;border-top:3px solid var(--ink);font-size:14px;color:var(--muted)}
 .site-foot .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1,h2,h3{overflow-wrap:anywhere}

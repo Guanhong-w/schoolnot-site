@@ -7,7 +7,7 @@ content:
     label: 成人 · 笔记
     type: collection
     path: src/content/notes
-    filename: "{year}-{month}-{day}-{primary}.md"
+    filename: "{year}-{month}-{day}-{hour}{minute}.md"
     view:
       fields: [title, date, draft]
       primary: title
@@ -30,8 +30,8 @@ content:
       - { name: day, label: 期数, type: number, required: true }
       - { name: titleEn, label: English title, type: string, required: true }
       - { name: titleZh, label: 中文标题, type: string, required: true }
-      - { name: domain, label: 领域, type: string }
+      - { name: domain, label: 领域, type: string, required: true }
       - { name: ages, label: 年龄, type: string }
-      - { name: date, label: 日期, type: date }
+      - { name: date, label: 日期, type: date, required: true }
       - { name: cards, label: 图卡, type: string, list: true }
       - { name: body, label: 正文, type: rich-text }

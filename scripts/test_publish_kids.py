@@ -56,3 +56,24 @@ def test_noisy_photo_still_fits(tmp_path):
     src = tmp_path / "n.png"; Image.effect_noise((1080, 1440), 80).convert("RGB").save(src)
     dst = tmp_path / "n.webp"; to_webp(src, dst)
     assert dst.stat().st_size <= 250_000
+
+def test_privacy_catches_phone_variants():
+    from publish_kids import privacy_hits
+    for bad in ["手机号：13812345678", "电话：138-1234-5678", "school: Springfield", "我的School：Oak Elementary"]:
+        assert privacy_hits(bad), bad
+
+def test_privacy_ignores_safety_and_templates():
+    from publish_kids import privacy_hits
+    for ok in ["永远不上传身份证照片", "Web address: https://claude.ai", "Email address: ask a grown-up",
+               "学校：____", "School: ________", "住址：\\_\\_\\_"]:
+        assert not privacy_hits(ok), ok
+
+def test_failed_convert_keeps_old_images(tmp_path):
+    r, repo = run(tmp_path, n_cards=2)
+    assert r.returncode == 0
+    bad = tmp_path / "bad"; bad.mkdir(); (bad / "P01.png").write_bytes(b"not a png")
+    import subprocess, sys
+    r2 = subprocess.run([sys.executable, str(SCRIPT), "--day", "5", "--title-en", "x", "--title-zh", "y", "--domain", "d",
+        "--date", "2026-11-29", "--body", str(tmp_path / "body.md"), "--cards", str(bad), "--repo", str(repo)], capture_output=True)
+    assert r2.returncode != 0
+    assert len(list((repo / "public/kids/day-05").glob("*.webp"))) == 2
