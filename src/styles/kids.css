@@ -35,3 +35,4 @@ body.kids{background:var(--cream);background-image:radial-gradient(#FFD9A8 2px,t
 .k-pager{display:flex;justify-content:space-between;gap:12px;margin-top:32px;flex-wrap:wrap}
 .k-btn{display:inline-block;text-decoration:none;font-family:var(--display);font-weight:900;background:var(--ink);color:#fff;padding:10px 20px;border-radius:999px}
 .k-empty{margin-top:24px;font-family:var(--zh);color:var(--muted)}
+@media(min-width:760px){.k-body table{display:table}}

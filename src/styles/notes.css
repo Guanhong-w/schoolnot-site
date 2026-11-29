@@ -27,3 +27,4 @@ body.notes{background:var(--paper)}
 .prose th{background:#EDE9E0}
 .prose pre{background:#17181C;color:#F6F4EF;padding:16px;border-radius:10px;overflow-x:auto;font-size:15px;white-space:pre-wrap}
 .prose code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+@media(min-width:760px){.prose table{display:table}}
