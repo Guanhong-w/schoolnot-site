@@ -1,0 +1,37 @@
+# Pages CMS 配置：https://pagescms.org
+media:
+  input: public/uploads/notes
+  output: /uploads/notes
+content:
+  - name: notes
+    label: 成人 · 笔记
+    type: collection
+    path: src/content/notes
+    filename: "{year}-{month}-{day}-{primary}.md"
+    view:
+      fields: [title, date, draft]
+      primary: title
+      sort: [date]
+      default: { sort: date, order: desc }
+    fields:
+      - { name: title, label: 标题, type: string, required: true }
+      - { name: date, label: 日期, type: date, required: true }
+      - { name: summary, label: 摘要（列表页显示，可空）, type: text }
+      - { name: tags, label: 标签, type: string, list: true }
+      - { name: cover, label: 封面图（可空）, type: image }
+      - { name: draft, label: 草稿（勾选后不公开）, type: boolean, default: false }
+      - { name: body, label: 正文, type: rich-text }
+  - name: kids
+    label: Kids 每日项目（自动发布，仅改错字）
+    type: collection
+    path: src/content/kids
+    view: { fields: [day, titleEn, titleZh], primary: titleEn, sort: [day], default: { sort: day, order: desc } }
+    fields:
+      - { name: day, label: 期数, type: number, required: true }
+      - { name: titleEn, label: English title, type: string, required: true }
+      - { name: titleZh, label: 中文标题, type: string, required: true }
+      - { name: domain, label: 领域, type: string }
+      - { name: ages, label: 年龄, type: string }
+      - { name: date, label: 日期, type: date }
+      - { name: cards, label: 图卡, type: string, list: true }
+      - { name: body, label: 正文, type: rich-text }
